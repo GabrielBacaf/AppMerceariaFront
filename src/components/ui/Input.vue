@@ -8,6 +8,7 @@ interface Props {
   placeholder?: string;
   error?: string;
   disabled?: boolean;
+  autocomplete?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -45,6 +46,7 @@ const inputId = computed(() => `input-${Math.random().toString(36).substring(2, 
         :value="modelValue"
         :placeholder="placeholder"
         :disabled="disabled"
+        :autocomplete="autocomplete"
         @input="updateValue"
         class="flex h-11 w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-[15px] sm:text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent disabled:cursor-not-allowed disabled:opacity-50 transition-colors duration-200"
         :class="[

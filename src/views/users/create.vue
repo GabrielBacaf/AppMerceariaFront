@@ -50,11 +50,11 @@ const submit = () => handleSave(formData.value);
       @submit="submit" 
       @cancel="handleCancel"
     >
-      <Input v-model="formData.name" label="Nome" type="text" />
-      <Input v-model="formData.login" label="Login" type="text" />
-      <Input v-model="formData.email" label="E-mail" type="email" />
-      <Input v-model="formData.password" label="Senha" type="password" />
-      <Input v-model="formData.password_confirmation" label="Confirmação de Senha" type="password" />
+      <Input v-model="formData.name" label="Nome" type="text" autocomplete="off" />
+      <Input v-model="formData.login" label="Login" type="text" autocomplete="off" />
+      <Input v-model="formData.email" label="E-mail" type="email" autocomplete="off" />
+      <Input v-model="formData.password" label="Senha" type="password" autocomplete="new-password" />
+      <Input v-model="formData.password_confirmation" label="Confirmação de Senha" type="password" autocomplete="new-password" />
       
       <Select 
         v-model="formData.status" 
