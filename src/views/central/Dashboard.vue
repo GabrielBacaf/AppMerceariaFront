@@ -7,6 +7,7 @@ import Breadcrumb from '../../components/ui/Breadcrumb.vue';
 import Card from '../../components/ui/Card.vue';
 import Button from '../../components/ui/Button.vue';
 import Input from '../../components/ui/Input.vue';
+import ShowButton from '../../components/ui/ShowButton.vue';
 import List from '../../components/crud/List.vue';
 
 const router = useRouter();
@@ -22,6 +23,7 @@ const form = ref({
   id: '',
   domain: '',
   admin_name: '',
+  admin_login: '',
   admin_email: '',
   admin_password: ''
 });
@@ -44,7 +46,7 @@ const loadTenants = async () => {
 };
 
 const handleCreate = async () => {
-  if (!form.value.id || !form.value.domain || !form.value.admin_email || !form.value.admin_password) {
+  if (!form.value.id || !form.value.domain || !form.value.admin_login || !form.value.admin_email || !form.value.admin_password) {
     error.value = 'Por favor, preencha os campos obrigatórios.';
     return;
   }
@@ -57,7 +59,7 @@ const handleCreate = async () => {
     await TenantManagerService.create(form.value);
     successMessage.value = 'Loja criada com sucesso!';
     showForm.value = false;
-    form.value = { id: '', domain: '', admin_name: '', admin_email: '', admin_password: '' };
+    form.value = { id: '', domain: '', admin_name: '', admin_login: '', admin_email: '', admin_password: '' };
     await loadTenants();
   } catch (err: any) {
     error.value = err.response?.data?.message || 'Erro ao criar loja.';
@@ -105,11 +107,12 @@ onMounted(() => {
     <Card v-if="showForm" title="Dados da Nova Loja" icon="Plus">
       <form @submit.prevent="handleCreate" class="space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input v-model="form.id" label="ID (nome curto, sem espaços)" placeholder="loja1" required />
-          <Input v-model="form.domain" label="Domínio (ex: loja1.localhost)" placeholder="loja1.localhost" required />
-          <Input v-model="form.admin_name" label="Nome do Administrador" placeholder="João Silva" required />
-          <Input v-model="form.admin_email" label="Email do Administrador" type="email" placeholder="admin@loja1.com" required />
-          <Input v-model="form.admin_password" label="Senha do Administrador" type="password" placeholder="Senha Segura" required />
+          <Input v-model="form.id" label="ID (nome curto, sem espaços)" placeholder="mercearia1" autocomplete="off" required />
+          <Input v-model="form.domain" label="Domínio (ex: mercearia1.localhost)" placeholder="mercearia1.localhost" autocomplete="off" required />
+          <Input v-model="form.admin_name" label="Nome do Administrador (Nova Mercearia)" placeholder="João Silva" autocomplete="off" required />
+          <Input v-model="form.admin_login" label="Login do Administrador" placeholder="joao.silva" autocomplete="off" required />
+          <Input v-model="form.admin_email" label="Email do Administrador" type="email" placeholder="admin@mercearia1.com" autocomplete="off" required />
+          <Input v-model="form.admin_password" label="Senha do Administrador" type="password" placeholder="Senha Segura" autocomplete="new-password" required />
         </div>
         <div class="flex justify-end gap-2 mt-6">
           <Button type="button" variant="secondary" @click="showForm = false">
@@ -145,6 +148,7 @@ onMounted(() => {
         :loading="loading" 
       >
         <template #actions="{ item }">
+          <ShowButton :to="`/admin/tenants/${item.id}`" />
           <a 
             v-if="item.rawDomain"
             :href="`http://${item.rawDomain}:5173`" 

@@ -52,6 +52,11 @@ const router = createRouter({
       component: () => import('../views/central/Dashboard.vue'),
     },
     {
+      path: '/admin/tenants/:id',
+      name: 'central-tenant-show',
+      component: () => import('../views/central/show.vue'),
+    },
+    {
       path: '/admin/login',
       name: 'central-login',
       component: () => import('../views/central/Login.vue'),

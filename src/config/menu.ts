@@ -42,5 +42,5 @@ export const menuItems: MenuItem[] = [
 ];
 
 export const centralMenuItems: MenuItem[] = [
-  { name: 'Lojas (Tenants)', icon: Server, path: '/admin' }
+  { name: 'Clientes (Subdomínios)', icon: Server, path: '/admin' }
 ];

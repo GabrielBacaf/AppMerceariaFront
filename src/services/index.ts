@@ -35,6 +35,10 @@ export const TenantManagerService = {
     const response = await api.post('/tenants', data);
     return response.data;
   },
+  getById: async (id: string) => {
+    const response = await api.get(`/tenants/${id}`);
+    return response.data.data ? response.data.data : response.data;
+  },
   delete: async (id: string) => {
     const response = await api.delete(`/tenants/${id}`);
     return response.data;
