@@ -1,20 +1,29 @@
 <script setup lang="ts">
 import { Bell, Menu, Power } from 'lucide-vue-next';
-import { useRouter } from 'vue-router';
-import { AuthService } from '../../services';
+import { useRouter, useRoute } from 'vue-router';
+import { AuthService, CentralAuthService } from '../../services';
 
 const emit = defineEmits(['toggle-sidebar']);
 const router = useRouter();
+const route = useRoute();
 
 const handleLogout = async () => {
   try {
-    await AuthService.logout();
+    if (route.path.startsWith('/admin')) {
+      await CentralAuthService.logout();
+    } else {
+      await AuthService.logout();
+    }
   } catch (error) {
     console.error('Erro ao deslogar da API:', error);
   } finally {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user_data');
-    router.push('/login');
+    if (route.path.startsWith('/admin')) {
+      router.push('/admin/login');
+    } else {
+      router.push('/login');
+    }
   }
 };
 </script>

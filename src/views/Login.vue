@@ -23,9 +23,11 @@ const handleLogin = async () => {
   
   try {
     // 1. Obter o cookie CSRF do Sanctum (obrigatório no Laravel 11/Sanctum SPA)
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-    const baseUrl = apiUrl.replace('/api/v1', '');
-    await api.get('/sanctum/csrf-cookie', { baseURL: baseUrl });
+    const protocol = window.location.protocol;
+    const hostname = window.location.hostname;
+    const apiPort = '8000';
+    const dynamicBaseUrl = hostname.includes('localhost') ? `${protocol}//${hostname}:${apiPort}` : (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace('/api/v1', '');
+    await api.get('/sanctum/csrf-cookie', { baseURL: dynamicBaseUrl });
     
     // 2. Fazer o Login
     const response = await AuthService.login({

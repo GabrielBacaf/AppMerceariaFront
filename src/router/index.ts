@@ -46,26 +46,43 @@ const router = createRouter({
       component: () => import('../views/Login.vue'),
       meta: { layout: 'empty' }
     },
+    {
+      path: '/admin',
+      name: 'central-dashboard',
+      component: () => import('../views/central/Dashboard.vue'),
+    },
+    {
+      path: '/admin/login',
+      name: 'central-login',
+      component: () => import('../views/central/Login.vue'),
+      meta: { layout: 'empty' }
+    },
     ...entityRoutes
   ],
 })
 
 // Guarda de Rotas Global para verificar autenticação
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, from) => {
   const isAuthenticated = !!localStorage.getItem('auth_token')
   
-  // Se está indo para a tela de login e já está autenticado, manda pra home
-  if (to.name === 'login' && isAuthenticated) {
-    next({ name: 'home' })
+  // Se está indo para a tela de login (tenant ou central) e já está autenticado
+  if ((to.name === 'login' || to.name === 'central-login') && isAuthenticated) {
+    if (to.name === 'central-login') {
+      return { name: 'central-dashboard' }
+    } else {
+      return { name: 'home' }
+    }
   } 
-  // Se a rota não for de login e o usuário não estiver autenticado, manda pro login
-  else if (to.name !== 'login' && !isAuthenticated) {
-    next({ name: 'login' })
+  // Se a rota não for de login e o usuário não estiver autenticado, manda pro login apropriado
+  else if (to.name !== 'login' && to.name !== 'central-login' && !isAuthenticated) {
+    if (to.path.startsWith('/admin')) {
+      return { name: 'central-login' }
+    } else {
+      return { name: 'login' }
+    }
   } 
   // Caso contrário, permite a navegação normal
-  else {
-    next()
-  }
+  return true
 })
 
 export default router

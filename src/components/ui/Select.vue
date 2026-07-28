@@ -3,11 +3,11 @@ import { computed } from 'vue';
 
 interface Option {
   name: string;
-  value: string | number;
+  value: string | number | boolean;
 }
 
 interface Props {
-  modelValue?: string | number | null;
+  modelValue?: string | number | boolean | null;
   label?: string;
   options?: Option[];
   error?: string;
@@ -24,7 +24,11 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits(['update:modelValue']);
 
 const updateValue = (e: Event) => {
-  emit('update:modelValue', (e.target as HTMLSelectElement).value);
+  const value = (e.target as HTMLSelectElement).value;
+  // Convert back to boolean if the string is 'true' or 'false'
+  if (value === 'true') emit('update:modelValue', true);
+  else if (value === 'false') emit('update:modelValue', false);
+  else emit('update:modelValue', value);
 };
 
 const selectId = computed(() => `select-${Math.random().toString(36).substring(2, 9)}`);
@@ -47,7 +51,7 @@ const selectId = computed(() => `select-${Math.random().toString(36).substring(2
         ]"
       >
         <option value="" disabled selected>Selecione uma opção</option>
-        <option v-for="option in options" :key="option.value" :value="option.value">
+        <option v-for="option in options" :key="String(option.value)" :value="option.value">
           {{ option.name }}
         </option>
       </select>

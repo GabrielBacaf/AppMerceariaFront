@@ -11,6 +11,12 @@ const breadcrumbItems = [
 ];
 
 const { isSubmitting, handleSave, handleCancel } = useCrudForm('users', '/users');
+import { onMounted } from 'vue';
+import { CrudService } from '../../services/crudService';
+import Select from '../../components/ui/Select.vue';
+
+const roleService = new CrudService('roles');
+const rolesList = ref<any[]>([]);
 
 const formData = ref({
   name: "",
@@ -18,8 +24,17 @@ const formData = ref({
   email: "",
   password: "",
   password_confirmation: "",
-  status: "ativo",
-  roles: []
+  status: true,
+  roles: [] as string[]
+});
+
+onMounted(async () => {
+  try {
+    const rolesData = await roleService.getAll();
+    rolesList.value = Array.isArray(rolesData) ? rolesData : (rolesData.data || []);
+  } catch (e) {
+    console.error('Erro ao buscar roles', e);
+  }
 });
 
 const submit = () => handleSave(formData.value);
@@ -40,7 +55,22 @@ const submit = () => handleSave(formData.value);
       <Input v-model="formData.email" label="E-mail" type="email" />
       <Input v-model="formData.password" label="Senha" type="password" />
       <Input v-model="formData.password_confirmation" label="Confirmação de Senha" type="password" />
-      <Input v-model="formData.status" label="Status" type="text" />
+      
+      <Select 
+        v-model="formData.status" 
+        label="Status" 
+        :options="[{name: 'Ativo', value: true}, {name: 'Inativo', value: false}]" 
+      />
+
+      <div class="col-span-1 md:col-span-2">
+        <label class="mb-2 block text-sm font-medium text-slate-700">Perfis (Roles)</label>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <label v-for="role in rolesList" :key="role.id" class="flex items-center space-x-2">
+            <input type="checkbox" :value="role.name" v-model="formData.roles" class="rounded border-slate-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+            <span class="text-sm text-slate-700">{{ role.name }}</span>
+          </label>
+        </div>
+      </div>
     </Form>
   </div>
 </template>

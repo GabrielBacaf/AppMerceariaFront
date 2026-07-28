@@ -1,4 +1,4 @@
-import { Home, Package, ShoppingCart, Users, Settings, ShoppingBag, Truck, UserCog, Shield } from 'lucide-vue-next';
+import { Home, Package, ShoppingCart, Users, Settings, ShoppingBag, Truck, UserCog, Shield, Server } from 'lucide-vue-next';
 import type { Component } from 'vue';
 
 export interface MenuItem {
@@ -39,4 +39,8 @@ export const menuItems: MenuItem[] = [
       { name: 'Perfis de Acesso', path: '/roles' },
     ]
   },
+];
+
+export const centralMenuItems: MenuItem[] = [
+  { name: 'Lojas (Tenants)', icon: Server, path: '/admin' }
 ];
