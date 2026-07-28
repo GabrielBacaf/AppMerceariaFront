@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { ShoppingCart, X, Menu, Search } from 'lucide-vue-next';
+import { useRoute } from 'vue-router';
 import SidebarItem from './SidebarItem.vue';
-import { menuItems } from '../../config/menu';
+import { menuItems, centralMenuItems } from '../../config/menu';
 
 interface Props {
   isOpen?: boolean;
@@ -15,6 +16,14 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits(['close', 'toggle-minimize']);
+const route = useRoute();
+
+const activeMenuItems = computed(() => {
+  if (route.path.startsWith('/admin')) {
+    return centralMenuItems;
+  }
+  return menuItems;
+});
 
 // Estado para menus abertos (submenus)
 const openMenus = ref<string[]>([]);
@@ -73,7 +82,7 @@ const toggleMenu = (name: string) => {
       </div>
 
       <SidebarItem
-        v-for="item in menuItems"
+        v-for="item in activeMenuItems"
         :key="item.name"
         :item="item"
         :is-minimized="isMinimized"

@@ -17,6 +17,7 @@ const quantityInput = ref(1);
 const receivedValue = ref(0);
 const discount = ref(Number(localStorage.getItem('pdv_discount') || 0));
 const deliveryPrice = ref(Number(localStorage.getItem('pdv_delivery') || 0));
+const installments = ref(Number(localStorage.getItem('pdv_installments') || 1));
 const clientId = ref<number | null>(localStorage.getItem('pdv_client') ? Number(localStorage.getItem('pdv_client')) : null);
 
 // Dados
@@ -43,6 +44,7 @@ const currentPaymentType = ref('');
 watch(cart, (val) => localStorage.setItem('pdv_cart', JSON.stringify(val)), { deep: true });
 watch(discount, (val) => localStorage.setItem('pdv_discount', val.toString()));
 watch(deliveryPrice, (val) => localStorage.setItem('pdv_delivery', val.toString()));
+watch(installments, (val) => localStorage.setItem('pdv_installments', val.toString()));
 watch(clientId, (val) => {
   if (val) localStorage.setItem('pdv_client', val.toString());
   else localStorage.removeItem('pdv_client');
@@ -53,9 +55,11 @@ const clearSession = () => {
   localStorage.removeItem('pdv_discount');
   localStorage.removeItem('pdv_delivery');
   localStorage.removeItem('pdv_client');
+  localStorage.removeItem('pdv_installments');
   cart.value = [];
   discount.value = 0;
   deliveryPrice.value = 0;
+  installments.value = 1;
   clientId.value = null;
   isFinalizing.value = false;
   payments.value = [];
@@ -141,7 +145,7 @@ const addPayment = () => {
   payments.value.push({
     value: currentPaymentValue.value,
     payment_type: currentPaymentType.value,
-    payment_status: 'Pago'
+    payment_status: 'PAID'
   });
   currentPaymentValue.value = remainingToPay.value;
 };
@@ -165,6 +169,7 @@ const handleSave = async () => {
   const payload: any = {
     discount: discount.value,
     delivery_price: deliveryPrice.value,
+    installments: installments.value,
     products: cart.value.map(item => ({
       id: item.product_id,
       quantity: item.quantity
@@ -172,7 +177,7 @@ const handleSave = async () => {
     payments: payments.value.map(p => ({
       value: p.value,
       payment_type: p.payment_type,
-      payment_status: 'Pago'
+      payment_status: 'PAID'
     }))
   };
 
@@ -357,22 +362,28 @@ onUnmounted(() => {
            
            <div class="grid grid-cols-2 gap-4 mt-2">
              <div>
-                <label class="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
-                  Desconto <span class="text-slate-400 font-mono text-[10px] bg-slate-100 px-1.5 rounded">F2</span>
-                </label>
-                <div class="relative">
-                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium">R$</span>
-                  <input ref="refDiscount" v-model.number="discount" type="number" step="0.01" class="w-full pl-9 pr-3 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-700 font-medium" />
-                </div>
+               <label class="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
+                 Desconto <span class="text-slate-400 font-mono text-[10px] bg-slate-100 px-1.5 rounded">F2</span>
+               </label>
+               <div class="relative">
+                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium">R$</span>
+                 <input ref="refDiscount" v-model.number="discount" type="number" step="0.01" class="w-full pl-9 pr-3 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-700 font-medium" />
+               </div>
              </div>
              <div>
-                <label class="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
-                  Frete <span class="text-slate-400 font-mono text-[10px] bg-slate-100 px-1.5 rounded">F3</span>
-                </label>
-                <div class="relative">
-                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium">R$</span>
-                  <input ref="refDelivery" v-model.number="deliveryPrice" type="number" step="0.01" class="w-full pl-9 pr-3 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-700 font-medium" />
-                </div>
+               <label class="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
+                 Frete <span class="text-slate-400 font-mono text-[10px] bg-slate-100 px-1.5 rounded">F3</span>
+               </label>
+               <div class="relative">
+                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium">R$</span>
+                 <input ref="refDelivery" v-model.number="deliveryPrice" type="number" step="0.01" class="w-full pl-9 pr-3 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-700 font-medium" />
+               </div>
+             </div>
+             <div class="col-span-2">
+               <label class="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
+                 Número de Parcelas
+               </label>
+               <input v-model.number="installments" type="number" min="1" class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-700 font-medium" />
              </div>
            </div>
         </div>
