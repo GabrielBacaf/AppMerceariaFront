@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import Breadcrumb from '../../components/ui/Breadcrumb.vue';
 import Form from '../../components/crud/Form.vue';
 import Input from '../../components/ui/Input.vue';
+import Checkbox from '../../components/ui/Checkbox.vue';
 import { useCrudForm } from '../../composables/useCrudForm';
 
 const route = useRoute();
@@ -57,10 +58,11 @@ const submit = () => handleSave(formData.value, true, route.params.id as string)
       <div class="col-span-1 md:col-span-2">
         <label class="mb-2 block text-sm font-medium text-slate-700">Permissões</label>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <label v-for="perm in permissionsList" :key="perm.id" class="flex items-center space-x-2">
-            <input type="checkbox" :value="perm.id" v-model="formData.permissions" class="rounded border-slate-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
-            <span class="text-sm text-slate-700">{{ perm.name }}</span>
-          </label>
+          <div v-for="perm in permissionsList" :key="perm.id" class="flex items-center">
+            <Checkbox :value="perm.id" v-model="formData.permissions">
+              {{ perm.name }}
+            </Checkbox>
+          </div>
         </div>
       </div>
     </Form>

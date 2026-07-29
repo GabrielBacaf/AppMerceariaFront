@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import Breadcrumb from '../../components/ui/Breadcrumb.vue';
 import Form from '../../components/crud/Form.vue';
 import Input from '../../components/ui/Input.vue';
+import Checkbox from '../../components/ui/Checkbox.vue';
 import { useCrudForm } from '../../composables/useCrudForm';
 
 const route = useRoute();
@@ -11,6 +12,12 @@ const breadcrumbItems = [
   { name: 'Usuários', to: '/users' },
   { name: 'Editar' }
 ];
+
+const tabs = [
+  { id: 'geral', label: 'Dados Gerais' },
+  { id: 'roles', label: 'Perfis (Roles)' }
+];
+const activeTab = ref('geral');
 
 const { isSubmitting, handleSave, handleLoad, handleCancel } = useCrudForm('users', '/users');
 import { CrudService } from '../../services/crudService';
@@ -60,28 +67,35 @@ const submit = () => handleSave(formData.value, true, route.params.id as string)
       title="Editar Usuário" 
       :is-submitting="isSubmitting" 
       is-edit
+      :tabs="tabs"
+      v-model:activeTab="activeTab"
       @submit="submit" 
       @cancel="handleCancel"
     >
-      <Input v-model="formData.name" label="Nome" type="text" />
-      <Input v-model="formData.login" label="Login" type="text" />
-      <Input v-model="formData.email" label="E-mail" type="email" />
-      <Input v-model="formData.password" label="Senha (deixe em branco para não alterar)" type="password" />
-      <Input v-model="formData.password_confirmation" label="Confirmação de Senha" type="password" />
-      
-      <Select 
-        v-model="formData.status" 
-        label="Status" 
-        :options="[{name: 'Ativo', value: true}, {name: 'Inativo', value: false}]" 
-      />
+      <div v-if="activeTab === 'geral'" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Input v-model="formData.name" label="Nome" type="text" />
+        <Input v-model="formData.login" label="Login" type="text" />
+        <Input v-model="formData.email" label="E-mail" type="email" />
+        <Input v-model="formData.password" label="Senha (deixe em branco para não alterar)" type="password" />
+        <Input v-model="formData.password_confirmation" label="Confirmação de Senha" type="password" />
+        
+        <Select 
+          v-model="formData.status" 
+          label="Status" 
+          :options="[{name: 'Ativo', value: true}, {name: 'Inativo', value: false}]" 
+        />
+      </div>
 
-      <div class="col-span-1 md:col-span-2">
-        <label class="mb-2 block text-sm font-medium text-slate-700">Perfis (Roles)</label>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <label v-for="role in rolesList" :key="role.id" class="flex items-center space-x-2">
-            <input type="checkbox" :value="role.name" v-model="formData.roles" class="rounded border-slate-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
-            <span class="text-sm text-slate-700">{{ role.name }}</span>
-          </label>
+      <div v-if="activeTab === 'roles'" class="grid grid-cols-1 gap-6">
+        <div>
+          <label class="mb-2 block text-sm font-medium text-slate-700">Selecione os perfis do usuário</label>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div v-for="role in rolesList" :key="role.id" class="flex items-center p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors" :class="{'bg-blue-50 border-blue-200': formData.roles.includes(role.name)}">
+              <Checkbox :value="role.name" v-model="formData.roles">
+                {{ role.name }}
+              </Checkbox>
+            </div>
+          </div>
         </div>
       </div>
     </Form>
