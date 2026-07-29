@@ -19,7 +19,15 @@ export class CrudService<T = any, CreateDTO = any, UpdateDTO = any> {
   }
 
   async update(id: string | number, data: UpdateDTO): Promise<T> {
-    const response = await api.put(`/${this.resource}/${id}`, data);
+    let response;
+    if (data instanceof FormData) {
+      if (!data.has('_method')) {
+        data.append('_method', 'PUT');
+      }
+      response = await api.post(`/${this.resource}/${id}`, data);
+    } else {
+      response = await api.put(`/${this.resource}/${id}`, data);
+    }
     return response.data.data ? response.data.data : response.data;
   }
 

@@ -1,77 +1,61 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { Save, ArrowLeft } from 'lucide-vue-next';
 import Breadcrumb from '../../components/ui/Breadcrumb.vue';
-import Card from '../../components/ui/Card.vue';
-import Button from '../../components/ui/Button.vue';
+import Form from '../../components/crud/Form.vue';
 import Input from '../../components/ui/Input.vue';
+import Checkbox from '../../components/ui/Checkbox.vue';
+import { useCrudForm } from '../../composables/useCrudForm';
 
-import { showAlert } from '../../utils/alert';
-import { CrudService } from '../../services/crudService';
-
-
-const router = useRouter();
 const breadcrumbItems = [
   { name: 'Perfis', to: '/roles' },
   { name: 'Novo' }
 ];
 
-const apiService = new CrudService('roles');
+const { isSubmitting, handleSave, handleCancel } = useCrudForm('roles', '/roles');
+import { onMounted } from 'vue';
+import api from '../../services/api';
+
+const permissionsList = ref<any[]>([]);
 
 const formData = ref({
-  "name": "",
-  "permissions": []
+  name: "",
+  permissions: [] as number[]
 });
 
-const isSubmitting = ref(false);
-
-
-
-const handleSave = async () => {
-  isSubmitting.value = true;
-    try {
-    await apiService.create(formData.value);
-    showAlert.success('Perfil/Role criado(a) com sucesso!');
-    setTimeout(() => router.push('/roles'), 2000);
-  } catch (error: any) {
-    showAlert.error(error);
-  } finally {
-    isSubmitting.value = false;
+onMounted(async () => {
+  try {
+    const res = await api.get('/permissions');
+    permissionsList.value = res.data.data || res.data;
+  } catch (e) {
+    console.error('Erro ao buscar permissões', e);
   }
-};
+});
+
+const submit = () => handleSave(formData.value);
 </script>
 
 <template>
-  <div>
-        
-
-    <div class="space-y-6">
+  <div class="space-y-6">
     <Breadcrumb :items="breadcrumbItems" />
-    <Card variant="create">
-      <template #header>
-        <h2 class="text-lg font-medium text-slate-800">Novo(a) Perfil/Role</h2>
-      </template>
-
-      <form @submit.prevent="handleSave" class="space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Input v-model="formData.name" label="Nome do Perfil" type="text" />
+    
+    <Form 
+      title="Novo(a) Perfil/Role" 
+      :is-submitting="isSubmitting" 
+      @submit="submit" 
+      @cancel="handleCancel"
+    >
+      <Input v-model="formData.name" label="Nome do Perfil" type="text" />
+      
+      <div class="col-span-1 md:col-span-2">
+        <label class="mb-2 block text-sm font-medium text-slate-700">Permissões</label>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div v-for="perm in permissionsList" :key="perm.id" class="flex items-center">
+            <Checkbox :value="perm.id" v-model="formData.permissions">
+              {{ perm.name }}
+            </Checkbox>
+          </div>
         </div>
-        <div class="pt-4 flex justify-between gap-3 border-t border-slate-100">
-          <Button type="button" class="bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200" @click="router.push('/roles')">
-            <template #icon><ArrowLeft class="w-4 h-4 mr-2" /></template>
-            Voltar
-          </Button>
-          <div class="flex gap-3">
-          <Button variant="danger" type="button" @click="router.push('/roles')">Cancelar</Button>
-          <Button variant="primary" type="submit" :disabled="isSubmitting">
-            <template #icon><Save class="w-4 h-4 mr-2" /></template>
-            Salvar
-          </Button>
-        </div>
-        </div>
-        </form>
-    </Card>
-    </div>
+      </div>
+    </Form>
   </div>
 </template>

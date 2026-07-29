@@ -1,87 +1,90 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { Save, ArrowLeft } from 'lucide-vue-next';
 import Breadcrumb from '../../components/ui/Breadcrumb.vue';
-import Card from '../../components/ui/Card.vue';
-import Button from '../../components/ui/Button.vue';
+import Form from '../../components/crud/Form.vue';
 import Input from '../../components/ui/Input.vue';
+import Checkbox from '../../components/ui/Checkbox.vue';
+import { useCrudForm } from '../../composables/useCrudForm';
 
-import { showAlert } from '../../utils/alert';
-import { CrudService } from '../../services/crudService';
-
-
-const router = useRouter();
 const breadcrumbItems = [
   { name: 'Usuários', to: '/users' },
   { name: 'Novo' }
 ];
 
-const apiService = new CrudService('users');
+const tabs = [
+  { id: 'geral', label: 'Dados Gerais' },
+  { id: 'roles', label: 'Perfis (Roles)' }
+];
+const activeTab = ref('geral');
+
+const { isSubmitting, handleSave, handleCancel } = useCrudForm('users', '/users');
+import { onMounted } from 'vue';
+import { CrudService } from '../../services/crudService';
+import Select from '../../components/ui/Select.vue';
+
+const roleService = new CrudService('roles');
+const rolesList = ref<any[]>([]);
 
 const formData = ref({
-  "name": "",
-  "login": "",
-  "email": "",
-  "password": "",
-  "password_confirmation": "",
-  "status": "ativo",
-  "roles": []
+  name: "",
+  login: "",
+  email: "",
+  password: "",
+  password_confirmation: "",
+  status: true,
+  roles: [] as string[]
 });
 
-const isSubmitting = ref(false);
-
-
-
-const handleSave = async () => {
-  isSubmitting.value = true;
-    try {
-    await apiService.create(formData.value);
-    showAlert.success('Usuário criado(a) com sucesso!');
-    setTimeout(() => router.push('/users'), 2000);
-  } catch (error: any) {
-    showAlert.error(error);
-  } finally {
-    isSubmitting.value = false;
+onMounted(async () => {
+  try {
+    const rolesData = await roleService.getAll();
+    rolesList.value = Array.isArray(rolesData) ? rolesData : (rolesData.data || []);
+  } catch (e) {
+    console.error('Erro ao buscar roles', e);
   }
-};
+});
+
+const submit = () => handleSave(formData.value);
 </script>
 
 <template>
-  <div>
-        
-
-    <div class="space-y-6">
+  <div class="space-y-6">
     <Breadcrumb :items="breadcrumbItems" />
-    <Card variant="create">
-      <template #header>
-        <h2 class="text-lg font-medium text-slate-800">Novo(a) Usuário</h2>
-      </template>
+    
+    <Form 
+      title="Novo(a) Usuário" 
+      :is-submitting="isSubmitting" 
+      :tabs="tabs"
+      v-model:activeTab="activeTab"
+      @submit="submit" 
+      @cancel="handleCancel"
+    >
+      <div v-if="activeTab === 'geral'" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Input v-model="formData.name" label="Nome" type="text" autocomplete="off" />
+        <Input v-model="formData.login" label="Login" type="text" autocomplete="off" />
+        <Input v-model="formData.email" label="E-mail" type="email" autocomplete="off" />
+        <Input v-model="formData.password" label="Senha" type="password" autocomplete="new-password" />
+        <Input v-model="formData.password_confirmation" label="Confirmação de Senha" type="password" autocomplete="new-password" />
+        
+        <Select 
+          v-model="formData.status" 
+          label="Status" 
+          :options="[{name: 'Ativo', value: true}, {name: 'Inativo', value: false}]" 
+        />
+      </div>
 
-      <form @submit.prevent="handleSave" class="space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Input v-model="formData.name" label="Nome" type="text" />
-          <Input v-model="formData.login" label="Login" type="text" />
-          <Input v-model="formData.email" label="E-mail" type="email" />
-          <Input v-model="formData.password" label="Senha" type="password" />
-          <Input v-model="formData.password_confirmation" label="Confirmação de Senha" type="password" />
-          <Input v-model="formData.status" label="Status" type="text" />
+      <div v-if="activeTab === 'roles'" class="grid grid-cols-1 gap-6">
+        <div>
+          <label class="mb-2 block text-sm font-medium text-slate-700">Selecione os perfis do usuário</label>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div v-for="role in rolesList" :key="role.id" class="flex items-center p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors" :class="{'bg-blue-50 border-blue-200': formData.roles.includes(role.name)}">
+              <Checkbox :value="role.name" v-model="formData.roles">
+                {{ role.name }}
+              </Checkbox>
+            </div>
+          </div>
         </div>
-        <div class="pt-4 flex justify-between gap-3 border-t border-slate-100">
-          <Button type="button" class="bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200" @click="router.push('/users')">
-            <template #icon><ArrowLeft class="w-4 h-4 mr-2" /></template>
-            Voltar
-          </Button>
-          <div class="flex gap-3">
-          <Button variant="danger" type="button" @click="router.push('/users')">Cancelar</Button>
-          <Button variant="primary" type="submit" :disabled="isSubmitting">
-            <template #icon><Save class="w-4 h-4 mr-2" /></template>
-            Salvar
-          </Button>
-        </div>
-        </div>
-        </form>
-    </Card>
-    </div>
+      </div>
+    </Form>
   </div>
 </template>
